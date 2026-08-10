@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Downloaded Kaggle competition data
+data/*.csv
+santander-value-prediction-challenge.zip
+
+# Local notebook and editor state
+.jupyter/
+.vscode/
+.idea/

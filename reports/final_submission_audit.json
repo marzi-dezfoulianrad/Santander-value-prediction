@@ -1,0 +1,68 @@
+{
+  "columns": [
+    "ID",
+    "target"
+  ],
+  "fallback_single_model_oof_log_rmse": 1.343176870618675,
+  "feature_counts": [
+    {
+      "component": "tuned_lightgbm_row_statistics",
+      "model_features": 3386,
+      "preprocessed_features": 3386
+    },
+    {
+      "component": "lightgbm_kbest_500",
+      "model_features": 500,
+      "preprocessed_features": 3377
+    }
+  ],
+  "fit_audit": [
+    {
+      "component": "tuned_lightgbm_row_statistics",
+      "fit_seconds": 7.3925951669953065,
+      "warning_count": 0,
+      "warning_messages": []
+    },
+    {
+      "component": "lightgbm_kbest_500",
+      "fit_seconds": 4.11101479199715,
+      "warning_count": 0,
+      "warning_messages": []
+    }
+  ],
+  "prediction_batch_size": 1000,
+  "prediction_batches_per_component": 50,
+  "prediction_seconds": {
+    "lightgbm_kbest_500": 3.547207458934281,
+    "tuned_lightgbm_row_statistics": 9.485281414003111
+  },
+  "prediction_summary": {
+    "maximum": 36939403.24391096,
+    "mean": 3010655.887677104,
+    "median": 2492476.863430442,
+    "minimum": 83729.2134956779
+  },
+  "prewrite_checks_passed": true,
+  "readback_checks_passed": true,
+  "rows": 49342,
+  "selected_oof_log_rmse": 1.3416143775564737,
+  "selected_strategy": "ensemble",
+  "submission_bytes": 1427168,
+  "submission_path": "submissions/santander_value_prediction_blend.csv",
+  "submission_sha256": "b2e9dfa0e0467f77dec914745e138f01f19c6a742d2cd5d75b712f728dbd15c3",
+  "tuned_lightgbm_parameters": {
+    "model__colsample_bytree": 0.32472533706910167,
+    "model__learning_rate": 0.017597634465322438,
+    "model__max_depth": 6,
+    "model__min_child_samples": 37,
+    "model__n_estimators": 500,
+    "model__num_leaves": 63,
+    "model__reg_alpha": 0.4609877941534894,
+    "model__reg_lambda": 15.22634182918632,
+    "model__subsample": 0.7461526275465225
+  },
+  "weights": {
+    "lightgbm_kbest_500": 0.10999999999999999,
+    "tuned_lightgbm_row_statistics": 0.89
+  }
+}
