@@ -1,0 +1,52 @@
+{
+  "metric": "OOF log RMSE",
+  "estimate_type": "model-selection cross-validation",
+  "limitation": "The same folds were used for model comparison, hyperparameter selection, and ensemble-weight selection. These scores are useful for choosing a submission pipeline but are not independent estimates of generalization performance.",
+  "results": [
+    {
+      "model": "Fold-median baseline",
+      "rmse": 1.75659,
+      "stage": "Baseline"
+    },
+    {
+      "model": "Extra Trees",
+      "rmse": 1.507848,
+      "stage": "Model search"
+    },
+    {
+      "model": "XGBoost",
+      "rmse": 1.479399,
+      "stage": "Model search"
+    },
+    {
+      "model": "Random Forest",
+      "rmse": 1.456909,
+      "stage": "Model search"
+    },
+    {
+      "model": "LightGBM",
+      "rmse": 1.448198,
+      "stage": "Model search"
+    },
+    {
+      "model": "LightGBM + KBest 500",
+      "rmse": 1.435556,
+      "stage": "Feature selection"
+    },
+    {
+      "model": "LightGBM + row statistics",
+      "rmse": 1.35807,
+      "stage": "Feature engineering"
+    },
+    {
+      "model": "Tuned LightGBM",
+      "rmse": 1.343176870618675,
+      "stage": "Tuning"
+    },
+    {
+      "model": "Final 89/11 blend",
+      "rmse": 1.3416143775564737,
+      "stage": "Ensemble"
+    }
+  ]
+}

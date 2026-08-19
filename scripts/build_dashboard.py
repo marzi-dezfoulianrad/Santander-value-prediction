@@ -6,25 +6,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from verify_artifacts import validate_submission
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TRAIN_PATH = ROOT / "data" / "train.csv"
 SUBMISSION_PATH = ROOT / "submissions" / "santander_value_prediction_blend.csv"
 AUDIT_PATH = ROOT / "reports" / "final_submission_audit.json"
+MODEL_RESULTS_PATH = ROOT / "reports" / "model_results.json"
 DASHBOARD_PATH = ROOT / "dashboard.html"
-
-
-MODEL_RESULTS = [
-    {"model": "Fold-median baseline", "rmse": 1.756590, "stage": "Baseline"},
-    {"model": "Extra Trees", "rmse": 1.507848, "stage": "Model search"},
-    {"model": "XGBoost", "rmse": 1.479399, "stage": "Model search"},
-    {"model": "Random Forest", "rmse": 1.456909, "stage": "Model search"},
-    {"model": "LightGBM", "rmse": 1.448198, "stage": "Model search"},
-    {"model": "LightGBM + KBest 500", "rmse": 1.435556, "stage": "Feature selection"},
-    {"model": "LightGBM + row statistics", "rmse": 1.358070, "stage": "Feature engineering"},
-    {"model": "Tuned LightGBM", "rmse": 1.343177, "stage": "Tuning"},
-    {"model": "Final 89/11 blend", "rmse": 1.341614, "stage": "Ensemble"},
-]
 
 
 def histogram(values: np.ndarray, bins: int = 18) -> list[dict[str, float | int]]:
@@ -56,6 +46,7 @@ def quantiles(values: np.ndarray) -> list[dict[str, float | str]]:
 
 def build_payload() -> dict[str, object]:
     audit = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
+    model_report = json.loads(MODEL_RESULTS_PATH.read_text(encoding="utf-8"))
     submission = pd.read_csv(SUBMISSION_PATH, dtype={"ID": "string"})
     train = pd.read_csv(TRAIN_PATH, dtype={"ID": "string"})
 
@@ -171,7 +162,11 @@ def build_payload() -> dict[str, object]:
             "featurePoints": signal_features,
             "rowStatistics": row_stat_correlations,
         },
-        "models": MODEL_RESULTS,
+        "models": model_report["results"],
+        "modelEstimate": {
+            "type": model_report["estimate_type"],
+            "limitation": model_report["limitation"],
+        },
         "audit": audit,
         "submission": {
             "histogram": histogram(predictions),
@@ -516,7 +511,7 @@ HTML = r'''<!doctype html>
     <section class="metric-grid" aria-label="Project metrics">
       <div class="metric"><span class="index mono">01</span><span class="label">Training rows</span><strong class="value" id="metric-train"></strong></div>
       <div class="metric"><span class="index mono">02</span><span class="label">Raw features</span><strong class="value" id="metric-features"></strong></div>
-      <div class="metric"><span class="index mono">03</span><span class="label">Best OOF log RMSE</span><strong class="value" id="metric-rmse"></strong></div>
+      <div class="metric"><span class="index mono">03</span><span class="label">Selected OOF estimate</span><strong class="value" id="metric-rmse"></strong></div>
       <div class="metric"><span class="index mono">04</span><span class="label">Submission rows</span><strong class="value" id="metric-test"></strong></div>
     </section>
 
@@ -659,8 +654,9 @@ HTML = r'''<!doctype html>
     <section class="panel" id="model">
       <div class="grid">
         <article class="card span-12">
-          <div class="card-head"><h2>Model progression</h2><span class="meta">5-fold OOF log RMSE · lower is better</span></div>
+          <div class="card-head"><h2>Model progression</h2><span class="meta">Model-selection CV · lower is better</span></div>
           <div class="chart" id="model-chart"></div>
+          <p class="note" id="model-estimate-note"></p>
         </article>
         <article class="card span-12">
           <div class="card-head"><h2>Final inference path</h2><span class="meta">Reproducible submission pipeline</span></div>
@@ -893,6 +889,7 @@ HTML = r'''<!doctype html>
     document.getElementById('feature-table').innerHTML = DATA.signals.correlations.map(row => `<tr><td class="mono">${escapeHtml(row.feature)}</td><td>${row.correlation.toFixed(4)}</td><td>${row.nonzeroPercent.toFixed(1)}%</td><td>${fmtNumber.format(row.uniqueValues)}</td></tr>`).join('');
 
     horizontalBars('model-chart', DATA.models, {value: row => row.rmse, label: row => row.model, min: 1.28, max: 1.80, left: 225, rowHeight: 32, display: value => value.toFixed(4), color: row => row.stage === 'Ensemble' ? 'bar-red' : row.stage === 'Baseline' ? 'bar-muted' : 'bar-teal', aria: 'Model cross-validation progression'});
+    document.getElementById('model-estimate-note').textContent = DATA.modelEstimate.limitation;
     const tuned = DATA.audit.fit_audit.find(row => row.component === 'tuned_lightgbm_row_statistics');
     const kbest = DATA.audit.fit_audit.find(row => row.component === 'lightgbm_kbest_500');
     const auditFacts = [
@@ -935,6 +932,7 @@ HTML = r'''<!doctype html>
 
 
 def main() -> None:
+    validate_submission()
     payload = json.dumps(build_payload(), separators=(",", ":"))
     DASHBOARD_PATH.write_text(HTML.replace("__PAYLOAD__", payload), encoding="utf-8")
     print(f"Wrote {DASHBOARD_PATH}")

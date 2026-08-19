@@ -13,4 +13,6 @@ Expected files:
 - `test.csv`
 - `sample_submission.csv`
 
+Expected SHA-256 checksums for the files used by the committed notebook run are recorded in `reports/reproducibility.json`.
+
 The CSV files are not tracked because `test.csv` is close to 1 GB.

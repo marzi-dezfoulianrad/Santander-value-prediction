@@ -1,9 +1,10 @@
 numpy==1.26.4
 pandas==2.3.3
-scipy
-scikit-learn
-lightgbm
-xgboost
-matplotlib
-seaborn
-jupyter
+scipy==1.16.3
+scikit-learn==1.9.0
+lightgbm==4.7.0
+xgboost==3.2.0
+matplotlib==3.10.6
+seaborn==0.13.2
+jupyter==1.1.1
+kaggle==2.2.4

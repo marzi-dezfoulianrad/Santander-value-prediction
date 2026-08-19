@@ -1,0 +1,24 @@
+{
+  "git_commit_at_notebook_run": "d88f509843798d9a74e0034cd1499092674dfc3c",
+  "python": "3.11.15",
+  "packages": {
+    "jupyter": "1.1.1",
+    "kaggle": "2.2.4",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.10.6",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.16.3",
+    "seaborn": "0.13.2",
+    "xgboost": "3.2.0"
+  },
+  "input_sha256": {
+    "data/sample_submission.csv": "1136e4d7038b5255b3b1ca8759c695a98a2185a27908355543ffceae71814f64",
+    "data/test.csv": "50685c028637b019b328cd50c6acf416cfe87f30aab2cd6b5a66d16ade923ee4",
+    "data/train.csv": "05ac3a26b898f46bfc9ad2ae03b4a2d8aed2a6ebb67b30331ecf98d992bf966a"
+  },
+  "output_sha256": {
+    "submissions/santander_value_prediction_blend.csv": "b2e9dfa0e0467f77dec914745e138f01f19c6a742d2cd5d75b712f728dbd15c3"
+  }
+}

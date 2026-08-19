@@ -36,7 +36,7 @@ The notebook covers:
 
 ## Model results
 
-| Model | OOF log RMSE |
+| Model | Selected OOF log RMSE |
 | --- | ---: |
 | Fold-median baseline | 1.7566 |
 | Extra Trees | 1.5078 |
@@ -49,6 +49,8 @@ The notebook covers:
 | Final blend | **1.3416** |
 
 The final prediction is an 89%/11% log-space blend of a tuned LightGBM model with row statistics and a LightGBM model trained on the best 500 selected features.
+
+These are model-selection cross-validation scores. The same five folds were used to compare candidates, tune LightGBM, and select ensemble weights, so `1.3416` is not an independent estimate of generalization performance. The notebook retains the score because it is the decision criterion used to build the submission, not because it is an unbiased benchmark.
 
 ## Dashboard
 
@@ -73,7 +75,15 @@ python scripts/build_dashboard.py
 Install the Python dependencies:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock
+```
+
+The recorded environment uses Python 3.11.15. `requirements.lock` fixes the complete dependency graph; `requirements.txt` lists the direct project dependencies. Package versions, source-data checksums, and the submission checksum are recorded in `reports/reproducibility.json`.
+
+On macOS, the LightGBM wheel also requires the OpenMP runtime:
+
+```bash
+brew install libomp
 ```
 
 Download the competition files from Kaggle and extract them into `data/`:
@@ -85,6 +95,13 @@ unzip santander-value-prediction-challenge.zip -d data
 
 Run `santander.ipynb` from top to bottom to reproduce the analysis, final submission, and audit report. The raw competition files are excluded from this repository because the test file is close to 1 GB.
 
+Validate the committed submission, audit, reproducibility manifest, and dashboard payload:
+
+```bash
+python scripts/verify_artifacts.py
+python -m unittest discover -s tests -v
+```
+
 ## Repository structure
 
 | Path | Description |
@@ -92,6 +109,8 @@ Run `santander.ipynb` from top to bottom to reproduce the analysis, final submis
 | `santander.ipynb` | Analysis, preprocessing, modeling, tuning, and ensembling |
 | `dashboard.html` | Interactive project dashboard |
 | `scripts/build_dashboard.py` | Rebuilds the dashboard from the project artifacts |
+| `requirements.lock` | Fully resolved Python environment |
 | `submissions/` | Final Kaggle submission |
 | `reports/` | Submission checksum, schema, timing, and model audit |
+| `tests/` | Fast artifact-validation tests |
 | `data/` | Local location for Kaggle competition files |
